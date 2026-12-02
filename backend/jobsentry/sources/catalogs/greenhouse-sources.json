@@ -226,13 +226,6 @@
       "homepage": "https://waymo.com/careers"
     },
     {
-      "name": "xai",
-      "company": "xAI",
-      "board_name": "xai",
-      "homepage": "https://x.ai/careers",
-      "state_codes": true
-    },
-    {
       "name": "lg-electronics",
       "company": "LG Electronics",
       "board_name": "lgelectronics",
