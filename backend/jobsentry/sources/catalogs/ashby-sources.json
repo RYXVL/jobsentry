@@ -353,6 +353,18 @@
       "company": "Signal AI",
       "board_name": "signal-ai",
       "homepage": "https://signal-ai.com/careers"
+    },
+    {
+      "name": "serval",
+      "company": "Serval",
+      "board_name": "serval",
+      "homepage": "https://serval.com/careers"
+    },
+    {
+      "name": "conduct",
+      "company": "Conduct",
+      "board_name": "conduct",
+      "homepage": "https://conduct.ai/careers"
     }
   ]
 }

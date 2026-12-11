@@ -156,12 +156,6 @@
       "state_codes": true
     },
     {
-      "name": "abnormal-ai",
-      "company": "Abnormal AI",
-      "board_name": "abnormalsecurity",
-      "homepage": "https://abnormal.ai/careers"
-    },
-    {
       "name": "mongodb",
       "company": "MongoDB",
       "board_name": "mongodb",
@@ -347,6 +341,16 @@
       "company": "WPP",
       "board_name": "wpp",
       "homepage": "https://wpp.com/careers"
+    },
+    {
+      "name": "hometree",
+      "company": "Hometree",
+      "board_name": "hometreemarketplacelimited",
+      "homepage": "https://www.hometree.co.uk/careers/",
+      "country_hints": {
+        "Cornwall": "GB",
+        "Kent": "GB"
+      }
     }
   ]
 }
