@@ -351,6 +351,95 @@
         "Cornwall": "GB",
         "Kent": "GB"
       }
+    },
+    {
+      "name": "dataiku",
+      "company": "Dataiku",
+      "board_name": "dataiku",
+      "homepage": "https://dataiku.com/careers"
+    },
+    {
+      "name": "globality",
+      "company": "Globality",
+      "board_name": "globalityinc",
+      "homepage": "https://globality.com/careers"
+    },
+    {
+      "name": "monzo",
+      "company": "Monzo",
+      "board_name": "monzo",
+      "homepage": "https://monzo.com/careers"
+    },
+    {
+      "name": "groww",
+      "company": "Groww",
+      "board_name": "groww",
+      "homepage": "https://groww.in/careers"
+    },
+    {
+      "name": "truecaller",
+      "company": "Truecaller",
+      "board_name": "truecaller",
+      "homepage": "https://truecaller.com/careers"
+    },
+    {
+      "name": "instawork",
+      "company": "Instawork",
+      "board_name": "instawork",
+      "homepage": "https://instawork.com/careers"
+    },
+    {
+      "name": "sigmoid",
+      "company": "Sigmoid",
+      "board_name": "sigmoid",
+      "homepage": "https://sigmoid.com/careers"
+    },
+    {
+      "name": "porter",
+      "company": "Porter",
+      "board_name": "porter",
+      "homepage": "https://porter.works/careers"
+    },
+    {
+      "name": "glance",
+      "company": "Glance",
+      "board_name": "glance",
+      "homepage": "https://glance.com/careers",
+      "state_codes": true
+    },
+    {
+      "name": "druva",
+      "company": "Druva",
+      "board_name": "druva",
+      "homepage": "https://druva.com/careers"
+    },
+    {
+      "name": "highradius",
+      "company": "HighRadius",
+      "board_name": "highradius",
+      "homepage": "https://highradius.com/careers"
+    },
+    {
+      "name": "hackerrank",
+      "company": "HackerRank",
+      "board_name": "hackerrank",
+      "homepage": "https://hackerrank.com/careers"
+    },
+    {
+      "name": "elastic",
+      "company": "Elastic",
+      "board_name": "elastic",
+      "homepage": "https://elastic.com/careers"
+    },
+    {
+      "name": "rubrik",
+      "company": "Rubrik",
+      "board_name": "rubrik",
+      "homepage": "https://rubrik.com/careers",
+      "country_hints": {
+        "Georgia": "US"
+      },
+      "state_codes": true
     }
   ]
 }

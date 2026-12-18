@@ -365,6 +365,66 @@
       "company": "Conduct",
       "board_name": "conduct",
       "homepage": "https://conduct.ai/careers"
+    },
+    {
+      "name": "cogna",
+      "company": "Cogna",
+      "board_name": "cogna",
+      "homepage": "https://cogna.co/careers/"
+    },
+    {
+      "name": "tessl",
+      "company": "Tessl",
+      "board_name": "tesslcareers",
+      "homepage": "https://tessl.io/careers"
+    },
+    {
+      "name": "omnea",
+      "company": "Omnea",
+      "board_name": "omnea",
+      "homepage": "https://www.omnea.co/careers",
+      "country_hints": {
+        "DC": "US",
+        "Omnea": "GB"
+      }
+    },
+    {
+      "name": "langchain",
+      "company": "LangChain",
+      "board_name": "langchain",
+      "homepage": "https://langchain.com/careers",
+      "state_codes": true
+    },
+    {
+      "name": "distyl",
+      "company": "Distyl",
+      "board_name": "distyl",
+      "homepage": "https://www.distyl.ai/careers"
+    },
+    {
+      "name": "stratos",
+      "company": "Stratos",
+      "board_name": "stratos",
+      "homepage": "https://stratos.ai/careers/"
+    },
+    {
+      "name": "ashby",
+      "company": "Ashby",
+      "board_name": "ashby",
+      "homepage": "https://www.ashbyhq.com/careers",
+      "country_hints": {
+        "Birmingham": "GB",
+        "Bristol": "GB",
+        "Cambridge": "GB",
+        "Oxford": "GB",
+        "Waterloo": "CA"
+      }
+    },
+    {
+      "name": "triomics",
+      "company": "Triomics",
+      "board_name": "triomics",
+      "homepage": "https://triomics.com/careers"
     }
   ]
 }
