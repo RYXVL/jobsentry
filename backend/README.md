@@ -3,8 +3,8 @@
 Collects job listings from companies' public job board APIs (Greenhouse,
 Ashby, Lever and SmartRecruiters) into one common JSON format, and serves
 them to the frontend through a local API. It also runs the monitor, which
-fetches on a schedule and alerts about new jobs. Run every command from
-this folder.
+fetches on a schedule and alerts about new jobs, and stores the application
+tracker. Run every command from this folder.
 
 ```bash
 python -m jobsentry sources                     # list available sources
@@ -62,14 +62,15 @@ backend/
 │   │   ├── monitor.py           the monitor: scheduled fetching and alerts
 │   │   ├── email_sender.py      alert emails through your SMTP server
 │   │   ├── sound.py             the alert chime, played by this computer
-│   │   └── keep_awake.py        stops the computer sleeping while the monitor is on
+│   │   ├── keep_awake.py        stops the computer sleeping while the monitor is on
+│   │   └── applications.py      the application tracker: stages, history, data/applications.json
 │   ├── api/                     FastAPI app for the frontend
 │   │   ├── __main__.py          `python -m jobsentry.api` (runs uvicorn)
 │   │   ├── app.py               create_app(): CORS, error handlers, routers, shutdown
 │   │   ├── dependencies.py      settings / HTTP client / JobService per request
 │   │   ├── errors.py            exceptions -> HTTP status + one JSON error shape
 │   │   ├── schemas.py           Pydantic request and response models (the public contract)
-│   │   └── routes/              health, sources, jobs, all_jobs, catalog, monitor
+│   │   └── routes/              health, sources, jobs, all_jobs, catalog, monitor, applications
 │   └── cli/
 │       ├── main.py              builds the parser from COMMANDS
 │       ├── output.py            shared output formatting
@@ -86,7 +87,7 @@ backend/
 ```
 cli        api
   └────┬────┘
-   services (JobService, refresh_runner, today_jobs, catalog_editor, monitor)
+   services (JobService, refresh_runner, today_jobs, catalog_editor, monitor, applications)
         ├── sources  (catalog → loader → strategy → JobSource)  ── core.http
         └── storage  (JobStore → JsonJobStore)
                        all layers use core.models and core.exceptions
@@ -181,7 +182,7 @@ The order of entries in a catalog is the order "Fetch all jobs" takes them. The 
 - **Validated like startup.** Every change is checked by the same loader code that runs at startup, before anything is written, so the same rules and messages apply. A name must also be unique across all catalogs.
 - **Atomic, and live at once.** Catalog files are written atomically and the registry reloads, so changes apply with no restart. If the reload fails, the previous files are restored.
 - **Hand-edited keys are kept.** Editing changes only the form's fields (`company`, `board_name`, `homepage`, `region`); other keys such as `country_hints`, `state_codes` and `max_pages` are kept as they are. Moving a source to another platform moves it to that catalog and drops keys the new platform doesn't allow. A name can't change; to rename, delete and add again.
-- **Delete removes everything:** the catalog entry, `data/<name>/`, the source's part of `todays-jobs.json`, and its logo. It can't be undone.
+- **Delete removes everything:** the catalog entry, `data/<name>/`, the source's part of `todays-jobs.json`, and its logo. It can't be undone. Tracked applications for that company are kept; their logo falls back to initials.
 - **Logos** are PNGs of up to 2 MB, saved as `<JOBSENTRY_LOGOS_DIR>/<name>.png` (by default `frontend/public/logos/`), which is where the frontend looks for them. Uploading replaces any `.jpg` logo for the same name.
 - **Refused while fetching.** Changes are refused while "Fetch all jobs" is running or while that source is refreshing (409).
 - **Can be switched off.** Turning off `JOBSENTRY_ALLOW_CATALOG_EDITS` makes every change a 403 and hides "Manage sources" in the website.
@@ -211,6 +212,18 @@ The order of entries in a catalog is the order "Fetch all jobs" takes them. The 
 - **Banner:** open Job Sentry tabs check `/monitor/poll` every 15 seconds and show a "N new jobs" banner linking to Today's jobs.
 
 The monitor's settings, the watermark, email verification and the last 50 alerts are kept in `data/monitor.json`. "Clear saved jobs" doesn't touch it; deleting it resets the monitor.
+
+## Application tracker
+
+`services/applications.py` stores the jobs you're applying to, for the website's **Applications** board (the `/applications` endpoints below).
+
+- **Stages,** in board order: Saved, Applied, Assessment, Interviewing, Offer, Rejected; plus Withdrawn and No response, which the board shows only with its archive.
+- **Each tracked job** has a company, an optional linked source (for its logo), a title, an optional URL, its stage, the date applied, and, when added with **Track**, the saved job it came from (`job_source` and `job_id`).
+- **History:** every stage change is recorded with its time, so cards can show "Applied 3 Dec · Interviewing since 10 Dec".
+- **The date applied** is set to today (in `JOBSENTRY_TIMEZONE`) when a job first reaches Applied or a later stage, unless it's already set or the same edit sets it.
+- **Each URL can be tracked once.** URLs are compared ignoring case in the scheme and host, a trailing slash and any `#fragment`, so a duplicate is refused with 409 `already_tracked`.
+- **Linked sources are checked:** a source name that doesn't exist is dropped, and the card shows initials.
+- **Stored in `data/applications.json`,** written atomically under a lock. "Clear saved jobs" and deleting a source never touch it. If the file can't be read, the API reports an error rather than starting an empty list, so a save can never overwrite it.
 
 ## Country matching
 
@@ -269,7 +282,7 @@ python -m jobsentry.api --reload   # restart automatically when code or catalogs
 
 `--reload` restarts the API on every code change, which also stops the monitor. Use it while developing, not while monitoring.
 
-Open **http://127.0.0.1:8000/docs** for interactive documentation where you can try every endpoint. All paths start with `/api/v1`.
+Open **http://127.0.0.1:8000/docs** for interactive documentation where you can try every endpoint. All paths start with `/api/v1`. CORS allows `GET`, `POST`, `PUT`, `PATCH` and `DELETE` from `JOBSENTRY_CORS_ORIGINS`.
 
 **Sources and jobs**
 
@@ -313,6 +326,16 @@ Open **http://127.0.0.1:8000/docs** for interactive documentation where you can 
 | POST | `/monitor/test-email` | `{email_to}`: send a test email (step 1 of verifying) |
 | POST | `/monitor/confirm-email` | `{email_to, received}`: confirm whether it arrived (step 2) |
 
+**Application tracker** (used by the website's Applications page and the Track button on job cards)
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/applications` | every tracked job (most recently changed first), plus the stages in board order |
+| POST | `/applications` | track a job: `{company, title, source?, url?, stage?, applied_on?, job_source?, job_id?}`; `stage` defaults to `saved` |
+| PATCH | `/applications/{id}` | change any of `company`, `source`, `title`, `url`, `stage`, `applied_on`; only the fields sent change, and a new stage is added to the history |
+| DELETE | `/applications/{id}` | delete one tracked job |
+| DELETE | `/applications` | delete every tracked job; returns how many there were |
+
 Options for `/sources/{source}/jobs` and `/jobs`, all optional:
 
 - `q`: keywords; every word must appear in the title or a team name (case-insensitive)
@@ -341,15 +364,17 @@ GET /api/v1/jobs?posted_on=2026-11-01&tz=Asia/Kolkata&country=US&q=engineer
 | Status | `code` | Meaning |
 |---|---|---|
 | 403 | `catalog_edits_disabled` | editing sources is turned off (`JOBSENTRY_ALLOW_CATALOG_EDITS=false`) |
-| 404 | `source_not_found`, `job_not_found`, `not_found` | unknown source, job, or URL |
+| 404 | `source_not_found`, `job_not_found`, `application_not_found`, `not_found` | unknown source, job, tracked job, or URL |
 | 409 | `refresh_in_progress` | that source (or every source) is already being fetched |
+| 409 | `already_tracked` | that URL is already on the Applications board |
 | 422 | `invalid_request` | bad parameter, e.g. an unknown time zone (with a `details` list) |
 | 422 | `invalid_entry` | a source from the website isn't valid (e.g. a duplicate name or a bad board name), or a logo isn't a PNG of up to 2 MB |
 | 422 | `invalid_monitor_settings` | the monitor's settings aren't valid, e.g. email chosen without a verified address |
+| 422 | `invalid_application` | a tracked job's fields aren't valid, e.g. a missing title or a bad URL or date |
 | 502 | `email_error` | the mail server failed or refused (the message says why, e.g. a wrong app password) |
 | 502 | `source_blocked` | the job board refused automated access; not retried or worked around |
 | 502 | `source_error` | the job board failed, its response changed, or a refresh was refused (e.g. a sudden drop to zero jobs) |
-| 500 | `config_error`, `internal_error` | problem on our side, e.g. an invalid catalog |
+| 500 | `config_error`, `internal_error` | problem on our side, e.g. an invalid catalog or an unreadable `applications.json` |
 
 **Adding endpoints.** Put the logic in a service first (so the CLI can use it too), add request and response models to `schemas.py`, then add a route in `api/routes/`. A new group of endpoints is a new module with a `router`, added to `ROUTERS` in `api/routes/__init__.py`. New exception types get a status in `ERROR_MAP` in `api/errors.py`.
 
@@ -371,7 +396,7 @@ cp .env.example .env      # run from backend/
 | `JOBSENTRY_USER_AGENT` | browser string | User-Agent sent with requests |
 | `JOBSENTRY_REFRESH_WORKERS` | `5` | how many sources a fetch-all fetches at the same time (1–32) |
 | `JOBSENTRY_REFRESH_ORDER` | `ashby,greenhouse,lever,smartrecruiters` | platforms in the order a fetch-all works through them |
-| `JOBSENTRY_TIMEZONE` | this computer's | IANA time zone for "today" (Today's jobs and the monitor), e.g. `Asia/Kolkata` (set it on Windows) |
+| `JOBSENTRY_TIMEZONE` | this computer's | IANA time zone for "today" (Today's jobs, the monitor, and the tracker's applied dates), e.g. `Asia/Kolkata` (set it on Windows) |
 | `JOBSENTRY_ALLOW_CATALOG_EDITS` | `true` | allow adding, editing and deleting sources (and logos) from the website; turn off if the API listens beyond `127.0.0.1` |
 | `JOBSENTRY_LOGOS_DIR` | `../frontend/public/logos` | where uploaded logos are saved as `<name>.png`; relative paths are relative to `backend/` |
 | `JOBSENTRY_SMTP_HOST` | empty | mail server for monitor emails; empty turns email off |
@@ -406,7 +431,8 @@ data/
 ├── <source>/jobs.json         every job from the source's last refresh
 ├── <source>/jobs/<id>.json    one job's full details, saved when opened
 ├── todays-jobs.json           jobs posted today, by source (services/today_jobs.py)
-└── monitor.json               the monitor's settings, watermark and recent alerts (services/monitor.py)
+├── monitor.json               the monitor's settings, watermark and recent alerts (services/monitor.py)
+└── applications.json          tracked applications (services/applications.py)
 ```
 
 `data/<source>/jobs.json`:
@@ -443,3 +469,30 @@ data/
 - **Files saved by older versions still load:** unknown fields are ignored and missing ones get defaults.
 
 `data/<source>/jobs/<id>.json` holds every `Job` field plus `description`, `description_format` and `apply_url`. Descriptions are HTML for Greenhouse, Ashby and Lever. For SmartRecruiters, details make no request, so the description is empty and `apply_url` is the posting page.
+
+`data/applications.json`:
+
+```json
+{
+  "applications": [
+    {
+      "id": "3f1c9e2a7b6d4e10a9c2f0b1d2e3f4a5",
+      "company": "Stripe",
+      "source": "stripe",
+      "title": "Software Engineer",
+      "url": "https://stripe.com/jobs/search?gh_jid=8172508",
+      "stage": "interviewing",
+      "applied_on": "2026-12-03",
+      "job_source": "stripe",
+      "job_id": "8172508",
+      "history": [
+        {"stage": "saved", "at": "2026-12-01T10:12:00+00:00"},
+        {"stage": "applied", "at": "2026-12-03T09:40:00+00:00"},
+        {"stage": "interviewing", "at": "2026-12-10T14:05:00+00:00"}
+      ],
+      "created_at": "2026-12-01T10:12:00+00:00",
+      "updated_at": "2026-12-10T14:05:00+00:00"
+    }
+  ]
+}
+```

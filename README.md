@@ -8,8 +8,8 @@ Find new jobs the moment companies post them. Job Sentry reads companies'
 public job boards (Ashby, Greenhouse, Lever and SmartRecruiters), keeps
 the listings on your computer, and shows them in a local web app: today's
 new jobs across every company, newest first, with keyword and country
-filters, and an optional monitor that fetches on a schedule and alerts you
-with a sound or an email.
+filters, an optional monitor that fetches on a schedule and alerts you
+with a sound or an email, and a tracker for the jobs you apply to.
 
 It runs entirely on your own machine. There's no account, no server of
 ours, and no tracking; it only reads job listings that job boards publish
@@ -21,8 +21,9 @@ for public use.
 - **Filters:** keywords (title or team), countries, and newest or oldest first, on every job list.
 - **Fast fetching:** "Fetch all jobs" fetches every company in the background, 5 at a time, with live progress; data appears as each company finishes.
 - **Monitor:** fetch every 15, 30 or 45 minutes, or every 1 to 24 hours, and be alerted about new matching jobs with a chime on your computer and/or an email. The computer is kept awake while it runs.
+- **Application tracker:** a board of the jobs you're applying to, from Saved through Applied, Assessment, Interviewing and Offer to Rejected. Drag cards between stages, add jobs found anywhere, or press **Track** on any job card. Dates are recorded as cards move.
 - **Manage sources from the website:** add, edit or delete companies (with a check that their job board exists) and upload their logos.
-- **Command center:** today's count and the way into everything else, in one place.
+- **Command center:** today's count, and the way into Sources, Applications, Manage sources and the Monitor.
 
 ## Requirements
 
@@ -65,8 +66,9 @@ npm run dev                        # http://localhost:5173
 ```
 
 Open http://localhost:5173, press **Be the first to apply**, then **Sources**, then
-**Fetch all jobs**. To stop everything, press Ctrl+C in both terminals; this also
-stops the monitor.
+**Fetch all jobs**. On any job you like, press **Track** to add it to your
+**Applications** board. To stop everything, press Ctrl+C in both terminals; this
+also stops the monitor.
 
 The backend also has a command line (from `backend/`):
 
@@ -99,9 +101,12 @@ API, and respect any site that refuses automated access.
 
 | Folder | What's in it |
 |---|---|
-| `backend/` | Python: fetching, storage, the monitor, and the FastAPI API ([README](backend/README.md)) |
+| `backend/` | Python: fetching, storage, the monitor, the tracker, and the FastAPI API ([README](backend/README.md)) |
 | `frontend/` | React + TypeScript web app ([README](frontend/README.md)) |
-| `backend/data/` | Saved jobs and monitor state, created on first run (git-ignored) |
+| `backend/data/` | Saved jobs, monitor state and your tracked applications, created on first run (git-ignored) |
+
+"Clear saved jobs" only removes saved job listings; your tracked applications
+and monitor settings stay until you clear them yourself.
 
 ## Licence
 

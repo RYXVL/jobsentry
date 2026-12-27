@@ -10,4 +10,4 @@ Package layout:
     cli/       the `python -m jobsentry` command line
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
