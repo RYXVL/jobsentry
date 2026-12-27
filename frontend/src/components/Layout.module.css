@@ -5,6 +5,11 @@
   padding-block: var(--space-4);
 }
 
+/* Wide pages (see WIDE_PAGES in Layout.tsx): the same frame, wider. */
+.wide {
+  width: min(100% - 2 * var(--space-4), 110rem);
+}
+
 /* The site name on the left, the monitor note (when on) on the right. */
 .header {
   display: flex;

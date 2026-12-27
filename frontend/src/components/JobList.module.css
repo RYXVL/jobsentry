@@ -7,16 +7,17 @@
 }
 
 /* One frosted-glass card per job, matching the source cards: the summary
-   on the left, the dates on the right. The whole card is the link. */
+   on the left, the dates and Track on the right. The title's link stretches
+   over the whole card (see .title::after), so the card is still one big
+   link, while the Track button stays separately clickable. */
 .card {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2) var(--space-4);
   padding: var(--space-3) var(--space-4);
   line-height: 1.35; /* long titles that wrap still read as one heading */
-  color: inherit;
-  text-decoration: none;
   background: var(--glass-card);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
@@ -35,11 +36,6 @@
 
 .card:hover {
   background: var(--glass-card-hover);
-}
-
-.card:focus-visible {
-  outline: 1.5px solid var(--ink);
-  outline-offset: 3px;
 }
 
 /* Company chip (when shown), title, location and mode on separate lines. */
@@ -64,11 +60,31 @@
 
 .title {
   font-size: var(--text-lg);
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The link's invisible layer over the whole card. */
+.title::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: inherit;
 }
 
 .card:hover .title {
   text-decoration: underline;
   text-decoration-thickness: 1px;
+}
+
+/* Keyboard focus outlines the whole card, not just the title. */
+.title:focus-visible {
+  outline: none;
+}
+
+.title:focus-visible::after {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 3px;
 }
 
 /* Location and mode lines under the title. */
@@ -80,6 +96,13 @@
 
 .title + .meta {
   margin-top: var(--space-1);
+}
+
+/* The right-hand side: dates, then Track. */
+.aside {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: end;
 }
 
 /* "Updated 22 Oct 2026" above "Posted 3 Sept 2026", right-aligned. */
@@ -95,13 +118,50 @@
   color: var(--ink-soft);
 }
 
-/* Narrow screens: the dates move under the summary. (Media queries can't
-   read CSS variables, so this width is written out here.) */
+/* A small pill, above the card's link layer so it gets its own clicks. */
+.track {
+  position: relative;
+  z-index: 1;
+  padding: 0.15rem 0.75rem;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.track:hover {
+  background: var(--glass-card-hover);
+}
+
+.track:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+/* Already tracked: quieter, links to the board. */
+.tracked {
+  color: var(--ink-soft);
+  border-color: var(--glass-border);
+}
+
+.tracked:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* Narrow screens: the dates and Track move under the summary. (Media
+   queries can't read CSS variables, so this width is written out here.) */
 @media (max-width: 36rem) {
   .card {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .aside,
   .dates {
     justify-items: start;
   }

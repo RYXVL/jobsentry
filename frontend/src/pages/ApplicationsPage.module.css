@@ -1,0 +1,146 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.notice {
+  margin-bottom: var(--space-4);
+}
+
+/* The pipeline: one frosted panel holding every stage side by side, in
+   equal columns (--columns is set on the element to the number shown). */
+.board {
+  --notch: 0.9rem; /* depth of each chevron's point and notch */
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  padding: var(--space-3);
+  background: var(--glass-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Each stage's header is a chevron: a notch on the left, a point on the
+   right. Each one reaches into the next column by most of the point's
+   depth, so the point sits in the next stage's notch with a thin gap,
+   joining the headers into one arrow across the board. */
+.stage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 calc(0.25rem - var(--notch)) var(--space-3) 0;
+  padding: 0.55rem calc(var(--notch) + 0.6rem);
+  font-size: var(--text-md);
+  background: color-mix(in srgb, var(--stage-color) 24%, var(--paper));
+  clip-path: polygon(
+    0 0, calc(100% - var(--notch)) 0, 100% 50%,
+    calc(100% - var(--notch)) 100%, 0 100%, var(--notch) 50%
+  );
+}
+
+/* The first stage has a straight start, the last a straight end. */
+.column:first-child .stage {
+  padding-left: 0.75rem;
+  clip-path: polygon(
+    0 0, calc(100% - var(--notch)) 0, 100% 50%,
+    calc(100% - var(--notch)) 100%, 0 100%
+  );
+}
+
+.column:last-child .stage {
+  margin-right: 0;
+  padding-right: 0.75rem;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--notch) 50%);
+}
+
+.dot {
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  background: var(--stage-color);
+  border-radius: 50%;
+}
+
+.stageName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The lane under each stage, separated from the next by a hairline. */
+.lane {
+  flex: 1;
+  min-height: 16rem;
+  padding: 0 var(--space-2) var(--space-2);
+  border-radius: var(--radius-sm);
+  transition: background 150ms ease-out;
+}
+
+.column + .column .lane {
+  box-shadow: inset 1px 0 0 var(--glass-border);
+}
+
+/* A card is being dragged over this stage: tint and outline its lane. */
+.over .lane {
+  background: color-mix(in srgb, var(--stage-color) 12%, transparent);
+  outline: 2px dashed var(--stage-color);
+  outline-offset: -2px;
+}
+
+.cards {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* An empty lane: a soft dashed drop zone in the stage's colour. */
+.empty {
+  padding: var(--space-4) var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  text-align: center;
+  border: 1px dashed color-mix(in srgb, var(--stage-color) 50%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+/* Narrower windows: stages wrap onto rows, and the chevrons become pills,
+   since arrows only read as one pipeline in a single row. (Media queries
+   can't read CSS variables, so the width is written out.) */
+@media (max-width: 60rem) {
+  .board {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--space-4) var(--space-3);
+  }
+
+  .stage,
+  .column:first-child .stage,
+  .column:last-child .stage {
+    margin-right: 0;
+    padding-inline: var(--space-3);
+    clip-path: none;
+    border-radius: var(--radius-pill);
+  }
+
+  .column + .column .lane {
+    box-shadow: none;
+  }
+
+  .lane {
+    min-height: 8rem;
+  }
+}

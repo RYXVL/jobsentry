@@ -28,6 +28,11 @@ from ..core.exceptions import (
     SourceError,
     SourceNotFoundError,
 )
+from ..services.applications import (
+    AlreadyTrackedError,
+    ApplicationInputError,
+    ApplicationNotFoundError,
+)
 from ..services.catalog_editor import CatalogEditsDisabledError, CatalogEntryError
 from ..services.email_sender import EmailError
 from ..services.monitor import MonitorSettingsError
@@ -39,8 +44,11 @@ log = logging.getLogger(__name__)
 ERROR_MAP: dict[type[JobsentryError], tuple[int, str]] = {
     SourceNotFoundError: (404, "source_not_found"),
     JobNotFoundError: (404, "job_not_found"),
+    ApplicationNotFoundError: (404, "application_not_found"),
     RefreshInProgressError: (409, "refresh_in_progress"),
+    AlreadyTrackedError: (409, "already_tracked"),         # that URL is already on the board
     CatalogEntryError: (422, "invalid_entry"),             # a bad entry from the website
+    ApplicationInputError: (422, "invalid_application"),
     CatalogEditsDisabledError: (403, "catalog_edits_disabled"),
     MonitorSettingsError: (422, "invalid_monitor_settings"),
     EmailError: (502, "email_error"),              # the mail server failed or refused

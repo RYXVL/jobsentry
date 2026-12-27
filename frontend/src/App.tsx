@@ -11,6 +11,7 @@ import { Route, Routes } from "react-router-dom";
 import { AlertListener } from "./components/AlertListener";
 import FeralGradient from "./components/FeralGradient";
 import { Layout } from "./components/Layout";
+import { ApplicationsPage } from "./pages/ApplicationsPage";
 import { CommandCenterPage } from "./pages/CommandCenterPage";
 import { HomePage } from "./pages/HomePage";
 import { ManageSourcesPage } from "./pages/ManageSourcesPage";
@@ -50,6 +51,7 @@ export function App() {
           <Route path="/sources" element={<SourcesPage />} />
           <Route path="/sources/:source" element={<SourceJobsPage />} />
           <Route path="/today" element={<TodayJobsPage />} />
+          <Route path="/applications" element={<ApplicationsPage />} />
           <Route path="/manage" element={<ManageSourcesPage />} />
           <Route path="/manage/new" element={<SourceFormPage />} />
           <Route path="/manage/:name" element={<SourceFormPage />} />

@@ -11,6 +11,18 @@
   --rule: rgba(0, 0, 0, 0.28);   /* dotted leaders, separators */
   --ribbon: #b3261e;             /* errors */
 
+  /* Application tracker stages: muted accents, used for a column's top
+     border and dot and a card's left edge. Rejected is grey, because red
+     means an error. */
+  --stage-saved: #7a8699;
+  --stage-applied: #4a72b8;
+  --stage-assessment: #8a6bb5;
+  --stage-interviewing: #c48a2a;
+  --stage-offer: #3f8f5e;
+  --stage-rejected: #8c8c8c;
+  --stage-withdrawn: #a08f80;
+  --stage-no-response: #b0a69c;
+
   /* Glass: translucent cards that blur the gradient behind them */
   --glass-card: rgba(255, 250, 246, 0.4);         /* card */
   --glass-card-hover: rgba(255, 250, 246, 0.65);  /* hovered card, initials badge, chips */

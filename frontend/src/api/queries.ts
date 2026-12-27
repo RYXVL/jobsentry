@@ -17,6 +17,9 @@ import { bumpLogoVersion } from "../utils/logoVersion";
 import { api } from "./endpoints";
 import type {
   AllJobsParams,
+  ApplicationChanges,
+  ApplicationInput,
+  ApplicationsList,
   CatalogEntryInput,
   CheckInput,
   JobListParams,
@@ -42,6 +45,8 @@ export const queryKeys = {
   catalogEntry: (name: string) => ["catalog", name] as const,
   // Kept up to date every 15 seconds by AlertListener.
   monitor: ["monitor"] as const,
+  // Not under "sources": clearing saved jobs never touches the tracker.
+  applications: ["applications"] as const,
 };
 
 export function useSources() {
@@ -285,4 +290,66 @@ export function useConfirmEmail() {
   return useMonitorMutation(({ emailTo, received }: { emailTo: string; received: boolean }) =>
     api.confirmEmail(emailTo, received),
   );
+}
+
+// Application tracker --------------------------------------------------------
+
+/** Every tracked job, and the stages in board order. */
+export function useApplications() {
+  return useQuery({ queryKey: queryKeys.applications, queryFn: api.listApplications });
+}
+
+/** Track a job (from the form, or Track on a job card). */
+export function useAddApplication() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ApplicationInput) => api.addApplication(input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.applications }),
+  });
+}
+
+/**
+ * Edit a tracked job or move it to another stage. The board updates at
+ * once (before the server answers) and goes back if the server refuses.
+ */
+export function useUpdateApplication() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, changes }: { id: string; changes: ApplicationChanges }) =>
+      api.updateApplication(id, changes),
+    onMutate: async ({ id, changes }) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.applications });
+      const previous = queryClient.getQueryData<ApplicationsList>(queryKeys.applications);
+      if (previous) {
+        queryClient.setQueryData<ApplicationsList>(queryKeys.applications, {
+          ...previous,
+          applications: previous.applications.map((item) =>
+            item.id === id ? { ...item, ...changes } : item,
+          ),
+        });
+      }
+      return { previous };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous) queryClient.setQueryData(queryKeys.applications, context.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.applications }),
+  });
+}
+
+export function useDeleteApplication() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.deleteApplication(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.applications }),
+  });
+}
+
+/** Delete every tracked job. */
+export function useClearApplications() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.clearApplications,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.applications }),
+  });
 }

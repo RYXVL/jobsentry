@@ -11,8 +11,9 @@ import styles from "./SourceLogo.module.css";
 const LOGO_EXTENSIONS = ["png", "jpg"] as const;
 
 interface SourceLogoProps {
-  /** The source's registry name; used for the file name. */
-  name: string;
+  /** The source's registry name; used for the file name. Null: initials only
+   *  (e.g. a tracked job from a company that isn't a source). */
+  name: string | null;
   /** The company's display name; used for the initials fallback. */
   company: string;
   /** "regular": as on source cards. "small": e.g. inside the company chip on job cards. */
@@ -32,10 +33,10 @@ export function SourceLogo({ name, company, size = "regular" }: SourceLogoProps)
   const version = getLogoVersion();
   const [state, setState] = useState({ version, attempt: 0 });
   const attempt = state.version === version ? state.attempt : 0;
-  const extension = LOGO_EXTENSIONS[attempt];
+  const extension = name ? LOGO_EXTENSIONS[attempt] : undefined;
   const sizeClass = size === "small" ? styles.small : "";
 
-  if (extension === undefined) {
+  if (!name || extension === undefined) {
     return (
       <span className={`${styles.logo} ${styles.initials} ${sizeClass}`} aria-hidden="true">
         {initials(company)}

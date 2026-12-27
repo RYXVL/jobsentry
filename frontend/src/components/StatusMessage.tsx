@@ -30,6 +30,12 @@ function hintFor(error: unknown): ReactNode {
       return "The career site failed or changed its layout. Try again later.";
     case "refresh_in_progress":
       return "Wait for the current refresh to finish.";
+    case "already_tracked":
+      return "It's already on your Applications board.";
+    case "application_not_found":
+      return "It may have been deleted, for example in another tab. Reload the page.";
+    case "invalid_application":
+      return "Check the company, job title, URL and date applied.";
     default:
       return null;
   }

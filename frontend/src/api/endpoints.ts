@@ -7,6 +7,10 @@ import { request, toQueryString } from "./client";
 import type {
   AllJobsPage,
   AllJobsParams,
+  Application,
+  ApplicationChanges,
+  ApplicationInput,
+  ApplicationsList,
   CatalogEntry,
   CatalogEntryInput,
   CatalogInfo,
@@ -26,6 +30,7 @@ import type {
 
 const sourcePath = (source: string) => `/sources/${encodeURIComponent(source)}`;
 const catalogPath = (name: string) => `/catalog/sources/${encodeURIComponent(name)}`;
+const applicationPath = (id: string) => `/applications/${encodeURIComponent(id)}`;
 
 /** A JSON request body with the given method. */
 const json = (method: string, body: unknown): RequestInit => ({
@@ -108,4 +113,19 @@ export const api = {
 
   confirmEmail: (emailTo: string, received: boolean) =>
     request<MonitorStatus>("/monitor/confirm-email", json("POST", { email_to: emailTo, received })),
+
+  // Application tracker
+
+  listApplications: () => request<ApplicationsList>("/applications"),
+
+  addApplication: (input: ApplicationInput) =>
+    request<Application>("/applications", json("POST", input)),
+
+  updateApplication: (id: string, changes: ApplicationChanges) =>
+    request<Application>(applicationPath(id), json("PATCH", changes)),
+
+  deleteApplication: (id: string) =>
+    request<{ id: string }>(applicationPath(id), { method: "DELETE" }),
+
+  clearApplications: () => request<{ deleted: number }>("/applications", { method: "DELETE" }),
 };

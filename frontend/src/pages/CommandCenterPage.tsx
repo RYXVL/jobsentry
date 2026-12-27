@@ -1,4 +1,4 @@
-import { useMonitor } from "../api/queries";
+import { useApplications, useMonitor } from "../api/queries";
 import { ButtonLink } from "../components/Button";
 import { PageHeader } from "../components/PageHeader";
 import { TodayCallout } from "../components/TodayCallout";
@@ -10,7 +10,9 @@ import styles from "./CommandCenterPage.module.css";
 export function CommandCenterPage() {
   useDocumentTitle("Command center");
   const monitor = useMonitor();
+  const applications = useApplications();
   const status = monitor.data;
+  const tracked = applications.data?.applications.length;
 
   const monitorNote = !status
     ? "Scheduled fetching and alerts"
@@ -22,6 +24,13 @@ export function CommandCenterPage() {
           ? `On: next fetch ${formatRelativeTime(status.next_fetch_at)}`
           : "On";
 
+  const applicationsNote =
+    tracked === undefined
+      ? "Track the jobs you apply to"
+      : tracked === 0
+        ? "Nothing tracked yet"
+        : `${tracked} ${tracked === 1 ? "job" : "jobs"} tracked`;
+
   return (
     <>
       <PageHeader title="Command center" intro="Today's new jobs, and everything that keeps them coming." />
@@ -32,6 +41,10 @@ export function CommandCenterPage() {
         <div className={styles.tile}>
           <ButtonLink to="/sources" size="large" className={styles.button}>Sources</ButtonLink>
           <p className={styles.note}>Every company, and fetching all their jobs</p>
+        </div>
+        <div className={styles.tile}>
+          <ButtonLink to="/applications" size="large" className={styles.button}>Applications</ButtonLink>
+          <p className={styles.note}>{applicationsNote}</p>
         </div>
         <div className={styles.tile}>
           <ButtonLink to="/manage" size="large" className={styles.button}>Manage sources</ButtonLink>

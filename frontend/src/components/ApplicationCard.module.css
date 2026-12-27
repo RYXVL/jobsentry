@@ -1,0 +1,99 @@
+/* Paper-white card with the stage colour down its left edge. */
+.card {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper);
+  border: 1px solid var(--glass-border);
+  border-left: 4px solid var(--stage-color);
+  border-radius: var(--radius-sm);
+}
+
+/* The original stays in place, faded, while its copy follows the pointer. */
+.dragging {
+  opacity: 0.4;
+}
+
+.overlay {
+  box-shadow: var(--press) var(--press) 0 var(--ink);
+  cursor: grabbing;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.handle {
+  flex: none;
+  padding: 0 var(--space-1);
+  font: inherit;
+  line-height: 1;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  cursor: grab;
+  touch-action: none; /* lets touch dragging start from the handle */
+}
+
+.handle:hover {
+  color: var(--ink);
+}
+
+.company {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.title a {
+  text-decoration: none;
+}
+
+.title a:hover {
+  text-decoration: underline;
+}
+
+.dates {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.stage {
+  padding: 0.1em 0.3em;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+}
+
+.link {
+  padding: 0;
+  font: inherit;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--ink);
+}

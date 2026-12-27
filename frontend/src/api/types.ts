@@ -269,3 +269,67 @@ export interface MonitorPoll {
   monitor: MonitorStatus;
   events: MonitorEvent[];
 }
+
+// Application tracker (/applications) ----------------------------------------
+
+export type ApplicationStage =
+  | "saved"
+  | "applied"
+  | "assessment"
+  | "interviewing"
+  | "offer"
+  | "rejected"
+  | "withdrawn"
+  | "no_response";
+
+export interface StageInfo {
+  key: ApplicationStage;
+  label: string;
+  /** Shown only when the board's archive is open. */
+  archived: boolean;
+}
+
+/** A tracked job. */
+export interface Application {
+  id: string;
+  company: string;
+  /** The linked source (for its logo); null if none. */
+  source: string | null;
+  title: string;
+  url: string | null;
+  stage: ApplicationStage;
+  /** YYYY-MM-DD; set on reaching Applied or later. */
+  applied_on: string | null;
+  /** With job_id: the saved job this was tracked from, if any. */
+  job_source: string | null;
+  job_id: string | null;
+  /** Every stage it has been in, oldest first. */
+  history: { stage: ApplicationStage; at: string }[];
+  created_at: string;
+  updated_at: string;
+}
+
+/** GET /applications. */
+export interface ApplicationsList {
+  /** In board order. */
+  stages: StageInfo[];
+  /** Most recently changed first. */
+  applications: Application[];
+}
+
+/** POST /applications body. */
+export interface ApplicationInput {
+  company: string;
+  title: string;
+  source?: string | null;
+  url?: string | null;
+  stage?: ApplicationStage;
+  applied_on?: string | null;
+  job_source?: string | null;
+  job_id?: string | null;
+}
+
+/** PATCH /applications/{id} body: only the fields sent change. */
+export type ApplicationChanges = Partial<
+  Pick<Application, "company" | "source" | "title" | "url" | "stage" | "applied_on">
+>;

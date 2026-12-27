@@ -34,6 +34,7 @@ the saved results to the frontend.
 * `/catalog/...` adds, edits and deletes sources and their logos (when
   JOBSENTRY_ALLOW_CATALOG_EDITS is on).
 * `/monitor/...` fetches every company on a schedule and alerts about new jobs.
+* `/applications/...` is the application tracker: jobs you're applying to, by stage.
 """
 
 @asynccontextmanager
@@ -60,7 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
-        allow_methods=["GET", "POST", "PUT", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["*"],
     )
 

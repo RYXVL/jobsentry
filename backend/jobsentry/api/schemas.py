@@ -240,3 +240,61 @@ class ConfirmEmailIn(Schema):
 
 class MessageOut(Schema):
     message: str
+
+# Application tracker ------------------------------------------------------
+
+ApplicationStage = Literal[
+    "saved", "applied", "assessment", "interviewing", "offer", "rejected", "withdrawn", "no_response",
+]
+
+class StageOut(Schema):
+    key: ApplicationStage
+    label: str = Field(examples=["Interviewing"])
+    archived: bool = Field(description="Shown only when the board's archive is open")
+
+class HistoryEntryOut(Schema):
+    stage: ApplicationStage
+    at: str = Field(description="When the job moved to this stage (ISO 8601)")
+
+class ApplicationOut(Schema):
+    id: str
+    company: str
+    source: str | None = Field(description="The linked source (for its logo); null if none")
+    title: str
+    url: str | None
+    stage: ApplicationStage
+    applied_on: str | None = Field(description="YYYY-MM-DD; set on reaching Applied or later")
+    job_source: str | None = Field(description="With job_id: the saved job this was tracked from")
+    job_id: str | None
+    history: list[HistoryEntryOut] = Field(description="Every stage, oldest first")
+    created_at: str
+    updated_at: str
+
+class ApplicationsOut(Schema):
+    stages: list[StageOut] = Field(description="In board order")
+    applications: list[ApplicationOut] = Field(description="Most recently changed first")
+
+class ApplicationIn(Schema):
+    company: str
+    title: str
+    source: str | None = Field(None, description="A source name, for its logo")
+    url: str | None = None
+    stage: ApplicationStage = "saved"
+    applied_on: str | None = Field(None, description="YYYY-MM-DD; defaults to today from Applied on")
+    job_source: str | None = None
+    job_id: str | None = None
+
+class ApplicationPatch(Schema):
+    """Only the fields sent are changed."""
+    company: str | None = None
+    source: str | None = None
+    title: str | None = None
+    url: str | None = None
+    stage: ApplicationStage | None = None
+    applied_on: str | None = None
+
+class ApplicationDeletedOut(Schema):
+    id: str
+
+class ApplicationsClearedOut(Schema):
+    deleted: int = Field(description="How many tracked jobs were deleted")
